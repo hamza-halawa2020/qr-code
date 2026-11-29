@@ -1,5 +1,6 @@
 import './bootstrap';
 import './branch-board';
+import './appointments';
 
 const root = document.getElementById('live-queue');
 if (root) {
