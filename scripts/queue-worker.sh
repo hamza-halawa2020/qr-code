@@ -22,7 +22,7 @@ if ! command -v flock >/dev/null 2>&1; then
 fi
 
 flock -n -E 75 "$LOCK_FILE" "$PHP_BIN" artisan queue:work \
-    --stop-when-empty --sleep=1 --tries=5 --timeout=120 --max-time=50
+    --sleep=1 --tries=5 --timeout=120 --max-time=55
 status=$?
 
 if [[ "$status" -eq 75 ]]; then
