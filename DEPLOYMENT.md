@@ -62,6 +62,14 @@ stopwaitsecs=180
 * * * * * cd /var/www/queue/current && /usr/bin/php8.4 artisan schedule:run >> storage/logs/scheduler.log 2>&1
 ```
 
+On shared hosting without Supervisor, add this cron entry to run the queue worker once per minute:
+
+```cron
+* * * * * /bin/bash /path/to/dashboard/scripts/queue-worker.sh
+```
+
+The script stops when the queue is empty (or after 50 seconds), prevents overlapping runs with `flock`, and writes diagnostics to `storage/logs/queue-worker.log`.
+
 على Windows المحلي شغّل `php artisan queue:work` و`php artisan schedule:work` في نافذتين منفصلتين. هذه أوامر تطوير ولا تضبط خدمة إنتاج عند إقلاع الجهاز.
 
 ## فحص قبل إتاحة العملاء
