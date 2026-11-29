@@ -5,7 +5,7 @@
     <p>{{ __('queue.appt_priority_note') }}</p>
     @include('queue.partials.weekly-hours', ['branch' => $branch])
     <section class="panel">
-        <form method="get" class="booking-form">
+        <form method="get" class="booking-form" id="appointment-date-form">
             <label>{{ __('queue.label_branch') }}
                 <select onchange="location.href=this.value">
                     @foreach(\App\Models\Branch::where('appointments_enabled', true)->orderBy('name')->get() as $item)
@@ -18,7 +18,9 @@
                        min="{{ now($branch->timezone)->toDateString() }}"
                        max="{{ now($branch->timezone)->addDays(30)->toDateString() }}" required>
             </label>
-            <button class="button">{{ __('queue.show_times_btn') }}</button>
+            <button class="button" type="submit" aria-describedby="show-times-hint">{{ __('queue.show_times_btn') }}</button>
+            <small id="show-times-hint">{{ __('queue.show_times_hint') }}</small>
+            <p id="appointment-slots-status" role="status" aria-live="polite"></p>
         </form>
     </section>
     <section class="panel" style="margin-top:24px">
@@ -62,5 +64,13 @@
         @endif
     </section>
     <p>{{ __('queue.appt_footer_note') }}</p>
+    <script type="application/json" id="appointments-config">{!! json_encode([
+        'selectSlot' => __('queue.select_slot'),
+        'slotOption' => __('queue.slot_option_time', ['time' => ':time', 'available' => ':available']),
+        'loading' => __('queue.slots_loading'),
+        'updated' => __('queue.slots_updated'),
+        'empty' => __('queue.no_available_times'),
+        'failed' => __('queue.slots_load_failed'),
+    ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 </div>
 </x-queue-layout>

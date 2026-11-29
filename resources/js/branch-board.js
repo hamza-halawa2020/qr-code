@@ -54,7 +54,13 @@ if (board) {
             console.error('[board] connect failed', error?.message ?? error);
         }
     };
-    apply(config.initial); connect(); setInterval(connect, 45 * 60 * 1000);
+    apply(config.initial); connect();
+    setInterval(connect, 45 * 60 * 1000);
+    // Firestore is the immediate path; poll the authoritative app database as a
+    // recovery path if a worker or Firebase connection stops publishing.
+    setInterval(() => {
+        if (document.visibilityState === 'visible') refresh();
+    }, 10 * 1000);
     window.addEventListener('online', () => { refresh(); connect(); });
     window.addEventListener('offline', () => { status.textContent = s.board_offline; });
 }

@@ -36,7 +36,18 @@ class ExperienceController extends Controller
     {
         abort_unless($branch->appointments_enabled, 404);
 
-        return view('queue.appointments', $appointments->slots($branch, $request->only(['date'])));
+        $data = $appointments->slots($branch, $request->only(['date']));
+        if ($request->expectsJson()) {
+            return response()->json([
+                'date' => $data['date'],
+                'slots' => $data['appointmentSlots']->map(fn ($slot) => [
+                    'time' => $slot->starts_at->timezone($branch->timezone)->format('H:i'),
+                    'available' => $slot->available,
+                ])->values(),
+            ])->header('Cache-Control', 'no-store');
+        }
+
+        return view('queue.appointments', $data);
     }
 
     public function bookAppointment(Request $request, Branch $branch, AppointmentService $appointments)
