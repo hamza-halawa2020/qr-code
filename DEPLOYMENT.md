@@ -68,7 +68,7 @@ On shared hosting without Supervisor, add this cron entry to run the queue worke
 * * * * * /bin/bash /path/to/dashboard/scripts/queue-worker.sh
 ```
 
-The script stops when the queue is empty (or after 50 seconds), prevents overlapping runs with `flock`, and writes diagnostics to `storage/logs/queue-worker.log`.
+The script stays alive for up to 55 seconds to process jobs as they arrive, prevents overlapping runs with `flock`, and writes diagnostics to `storage/logs/queue-worker.log`. Avoid `--stop-when-empty` here: it exits as soon as the queue is empty, leaving new jobs to wait for the next minute's cron run.
 
 على Windows المحلي شغّل `php artisan queue:work` و`php artisan schedule:work` في نافذتين منفصلتين. هذه أوامر تطوير ولا تضبط خدمة إنتاج عند إقلاع الجهاز.
 
